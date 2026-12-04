@@ -18,8 +18,9 @@ for (i in 1:length(a)) {
       V1 = gsub(x = V1, pattern = "    ", replacement = ",", fixed = TRUE), 
       V1 = gsub(x = V1, pattern = " ", replacement = "", fixed = TRUE), 
       V1 = paste0(V1, ",")) |> 
-    tidyr::separate(col = "V1", into = c("gmt", "lon_start", "lat_start", "lon_end", "lat_end"), sep = ",") |> 
+    tidyr::separate(col = "V1", into = c("gmt", "lon_start", "lat_start", "lon_end", "lat_end", "dummy"), sep = ",") |> 
     data.frame() |>
+    dplyr::select(-dummy) |> # excluding detection of a space after the last comma in the .pos file
     dplyr::mutate(dplyr::across(all_of(cols), as.numeric)) 
   
   
@@ -195,11 +196,11 @@ roms_dat <- roms_dat |>
   dplyr::mutate(
     year = factor(year, ordered = TRUE), 
     depth_m = factor(depth_m, ordered = TRUE), 
-    dist_km = dist_km_rad, # DECISION POINT - using radians
-    dist_nmi = dist_nmi_rad, # DECISION POINT #1: Use method RADIANS/METHOD 2
-    # dist_km = dist_km_proj, # DECISION POINT - using projected
-    # dist_nmi = dist_nmi_proj, # DECISION POINT #2: Use method PROJECTED/METHOD 1
-    # velocity_kmhr = dist_km/6, # distance (km) over time (6 hours)
+    # dist_km = dist_km_rad, # DECISION POINT - using radians
+    # dist_nmi = dist_nmi_rad, # DECISION POINT #1: Use method RADIANS/METHOD 2
+    dist_km = dist_km_proj, # DECISION POINT - using projected
+    dist_nmi = dist_nmi_proj, # DECISION POINT #2: Use method PROJECTED/METHOD 1
+    velocity_kmhr = dist_km/6, # distance (km) over time (6 hours)
     currentspeed_cms = (dist_km*100000)/(60*60*6) # distance (cm) over time (in seconds, 6 hours between)
   )
 
