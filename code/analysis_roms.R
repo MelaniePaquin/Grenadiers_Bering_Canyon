@@ -101,7 +101,6 @@ for (i in 1:length(a)) {
     "drftB_600m_2007_0517_6hr.pos", 39205,
     
     # 1993
-    #"drftB_375m_1993_0429_6hr.pos", 34035  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
     "drftB_400m_1993_0416_6hr.pos", 34060, #  Hatch date April 3 (GMT =  34060) - last day of roms run is the capture date April 16 (GMT = 34073) 
     "drftB_500m_1993_0416_6hr.pos", 34060,
     "drftB_525m_1993_0416_6hr.pos", 34060,
@@ -110,7 +109,8 @@ for (i in 1:length(a)) {
     "drftB_100m_1993_0429_6hr.pos", 34016, #  Hatch date Feb 18 (GMT =  34016) - last day of roms run is the capture date April 29 (GMT = 34086) 
     "drftB_200m_1993_0429_6hr.pos", 34016, 
     "drftB_300m_1993_0429_6hr.pos", 34016, 
-    "drftB_375m_1993_0429_6hr.pos", 34016  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    "drftB_375m_1993_0429_6hr.pos", 34035 #,  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    # "drftB_375m_1993_0429_6hr.pos", 34016  #  Not skipping zeroes Feb 18 (GMT =  34016) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
     
   ), ncol = 2, byrow = TRUE)) |> 
     dplyr::rename(file = X1, gmt = X2) |> 
@@ -225,7 +225,7 @@ roms_dat <- roms_dat |>
 
 ### Calculation of average speed. Therefore SD method preferred.
 roms_dat_lines <- roms_dat |>
-  dplyr::filter(currentspeed_cms != 0) |> # issue for 375 m 1993 from feb 18-march 8
+  dplyr::filter(currentspeed_cms != 0) |> # issue for 375m 1993 from feb 18-march 8
   dplyr::group_by(date, year, depth_m, filename) |>
   dplyr::summarise(
     do_union = FALSE,
@@ -252,7 +252,7 @@ roms_dat_lines <- roms_dat |>
 
 ## Plot map off all fish by depth ----------------------------------------------
 
-p21 <- ggplot2::ggplot() +
+pp21 <- ggplot2::ggplot() +
   
   ### Map shapefile aesthetics
   # Manage Axis extents (limits) and breaks
@@ -340,7 +340,7 @@ p21 <- ggplot2::ggplot() +
 
 #### no facet, plot everything together ----------------------------------------
 
-p21 # everything altogether
+pp21 # everything altogether
 
 # change file names by year
 ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_alldata.png"),
@@ -351,7 +351,7 @@ ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_alldata.tiff"),
        width=6, height=6)
 
 #### facet by date -------------------------------------------------------------
-pp <- p21 + ggplot2::facet_wrap(~factor(date), 
+pp <- pp21 + ggplot2::facet_wrap(~factor(date), 
                                 labeller = label_wrap_gen(width = 25), 
                                 ncol = 3)
 pp
@@ -365,7 +365,7 @@ ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_facetdate.tiff"),
        width=6, height=6)
 
 #### facet by year -------------------------------------------------------------------
-pp <- p21 + ggplot2::facet_wrap(~year)
+pp <- pp21 + ggplot2::facet_wrap(~year)
 pp
 
 # change file names by year
@@ -383,8 +383,9 @@ ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_facetyear.tiff"),
 t21 <- roms_dat_lines |> 
   dplyr::mutate(depth_m = as.numeric(paste0(depth_m))) |>
   sf::st_drop_geometry() |> 
-  dplyr::select(-year, -currentspeed_cms_mean) |> # -obs,  , -currentspeed_cms_mean_method_bytotaldisttime, -currentspeed_cms_mean_method_by_averagecms) |> 
-  flextable::flextable()  |> 
+  dplyr::select(-year) |> 
+  flextable::flextable() |>
+  # colformat_num(big.mark = "") |> 
   flextable::set_header_labels(
     date = "Date range",
     gmt_min = "Min GMT date",
@@ -401,11 +402,11 @@ t21 <- roms_dat_lines |>
   ) |>
   flextable::merge_v(j = "date") |>
   flextable::colformat_double(
-    big.mark = ",", 
+    big.mark = "", 
     digits = 2, 
     na_str = "-") |> 
   flextable::colformat_double(
-    j = c("depth_m"), 
+    j = c("depth_m", "gmt_min", "gmt_max"), 
     big.mark = "", 
     digits = 0, 
     na_str = "-") |> 

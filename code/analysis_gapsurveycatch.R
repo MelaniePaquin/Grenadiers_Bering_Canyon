@@ -19,9 +19,7 @@ if (FALSE) { # only em can run this
   # Sign into Oracle
   source("Z:/Projects/ConnectToOracle.R") # for Em, which has access to RACE_DATA
   
- 
-  
-  specimen_gap_all <- # connects all hauls (even bad hauls!) with specimen data
+ specimen_gap_all <- # connects all hauls (even bad hauls!) with specimen data
     RODBC::sqlQuery(channel, paste0(
       "SELECT DISTINCT
   s.SPECIMEN_ID, 
@@ -63,7 +61,7 @@ JOIN RACEBASE.HAUL hhh
   ON hhh.CRUISEJOIN = hhh.CRUISEJOIN AND hhh.VESSEL = A.VESSEL_ID AND hhh.STATIONID = h.STATION AND hhh.STRATUM = h.STRATUM 
 JOIN GAP_PRODUCTS.AKFIN_SPECIMEN s
   ON hhh.HAULJOIN = s.HAULJOIN
-JOIN GAP_PRODUCTS.TAXONOMIC_CLASSIFICATION t
+JOIN GAP_TAXONOMY.TAXONOMIC_CLASSIFICATION t
 ON t.SPECIES_CODE = s.SPECIES_CODE
 WHERE s.SPECIES_CODE IN (21200, 21201, 21202, 21204, 21210, 21220, 21230, 21232, 21238, 21238, 21240, 24001)
 AND t.SURVEY_SPECIES = 1;"))
@@ -478,3 +476,4 @@ ggsave(filename = paste0("./output/gren_larv_capt_cyn_plotLabels_mapTEST.png"),
        plot=p17, width=8, height=4)
 ggsave(filename = paste0("./output/gren_larv_capt_cyn_plotLabels_mapTEST.tiff"),
        plot=p17, width=8, height=4)
+
