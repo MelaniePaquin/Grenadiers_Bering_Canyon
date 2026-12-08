@@ -101,7 +101,7 @@ for (i in 1:length(a)) {
     "drftB_600m_2007_0517_6hr.pos", 39205,
     
     # 1993
-    #"drftB_375m_1993_0429_6hr.pos", 34035  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    #"drftB_375m_1993_0429_6hr.pos", 34035  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). The larval drift tracks reflect the current speed for when the larva is moving.
     "drftB_400m_1993_0416_6hr.pos", 34060, #  Hatch date April 3 (GMT =  34060) - last day of roms run is the capture date April 16 (GMT = 34073) 
     "drftB_500m_1993_0416_6hr.pos", 34060,
     "drftB_525m_1993_0416_6hr.pos", 34060,
@@ -110,7 +110,7 @@ for (i in 1:length(a)) {
     "drftB_100m_1993_0429_6hr.pos", 34016, #  Hatch date Feb 18 (GMT =  34016) - last day of roms run is the capture date April 29 (GMT = 34086) 
     "drftB_200m_1993_0429_6hr.pos", 34016, 
     "drftB_300m_1993_0429_6hr.pos", 34016, 
-    "drftB_375m_1993_0429_6hr.pos", 34016  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    "drftB_375m_1993_0429_6hr.pos", 34016  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). The larval drift tracks reflect the current speed for when the larva is moving.
     
   ), ncol = 2, byrow = TRUE)) |> 
     dplyr::rename(file = X1, gmt = X2) |> 
