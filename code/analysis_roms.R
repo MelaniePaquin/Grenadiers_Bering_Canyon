@@ -109,9 +109,8 @@ for (i in 1:length(a)) {
     "drftB_100m_1993_0429_6hr.pos", 34016, #  Hatch date Feb 18 (GMT =  34016) - last day of roms run is the capture date April 29 (GMT = 34086) 
     "drftB_200m_1993_0429_6hr.pos", 34016, 
     "drftB_300m_1993_0429_6hr.pos", 34016, 
-    "drftB_375m_1993_0429_6hr.pos", 34035 #,  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
-    # "drftB_375m_1993_0429_6hr.pos", 34016  #  Not skipping zeroes Feb 18 (GMT =  34016) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
-    
+    # "drftB_375m_1993_0429_6hr.pos", 34035 #,  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    "drftB_375m_1993_0429_6hr.pos", 34016  #  Not skipping zeroes Feb 18 (GMT =  34016) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
   ), ncol = 2, byrow = TRUE)) |> 
     dplyr::rename(file = X1, gmt = X2) |> 
     dplyr::mutate(gmt = as.numeric(gmt))
@@ -211,12 +210,12 @@ roms_dat <- roms_dat |>
   dplyr::mutate(
     year = factor(year, ordered = TRUE), 
     depth_m = factor(depth_m, ordered = TRUE), 
-    # dist_km = ifelse(dist_km_method  == "proj", dist_km_proj, dist_km_rad), # DECISION POINT
-    # dist_nmi =  ifelse(dist_km_method  == "proj", dist_nmi_proj, dist_nmi_rad), # DECISION POINT
+    dist_km = if (dist_km_method == "proj") dist_km_proj else dist_km_rad, # DECISION POINT
+    dist_nmi = if (dist_km_method == "proj") dist_nmi_proj else dist_nmi_rad, # DECISION POINT
     # dist_km = dist_km_rad, # DECISION POINT - using radians
     # dist_nmi = dist_nmi_rad, # DECISION POINT #1: Use method RADIANS/METHOD 2
-    dist_km = dist_km_proj, # DECISION POINT - using projected
-    dist_nmi = dist_nmi_proj, # DECISION POINT #2: Use method PROJECTED/METHOD 1
+    # dist_km = dist_km_proj, # DECISION POINT - using projected
+    # dist_nmi = dist_nmi_proj, # DECISION POINT #2: Use method PROJECTED/METHOD 1
     velocity_kmhr = dist_km/6, # distance (km) over time (6 hours)
     currentspeed_cms = (dist_km*100000)/(60*60*6) # distance (cm) over time (in seconds, 6 hours between)
   )

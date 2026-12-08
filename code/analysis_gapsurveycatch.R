@@ -4,10 +4,8 @@ source("./code/functions.R")
 
 ## load data from GAP_PRODUCTS -------------------------------------------------
 
-
 # from analaysis_depths.R
 larval_dat <- read.csv(file = "./data/larval_dat_processed.csv")
-
 
 library("RODBC")
 
@@ -55,17 +53,18 @@ JOIN RACE_DATA.SURVEYS S
   ON S.SURVEY_ID = A.SURVEY_ID
 JOIN RACE_DATA.SURVEY_DEFINITIONS SD 
   ON SD.SURVEY_DEFINITION_ID = S.SURVEY_DEFINITION_ID
-JOIN GAP_PRODUCTS.AKFIN_CRUISE c 
+JOIN GAP_PRODUCTS.CRUISE c 
   ON A.RACEBASE_CRUISEJOIN = c.CRUISEJOIN  
 JOIN RACEBASE.HAUL hhh 
   ON hhh.CRUISEJOIN = hhh.CRUISEJOIN AND hhh.VESSEL = A.VESSEL_ID AND hhh.STATIONID = h.STATION AND hhh.STRATUM = h.STRATUM 
-JOIN GAP_PRODUCTS.AKFIN_SPECIMEN s
+JOIN GAP_PRODUCTS.SPECIMEN s
   ON hhh.HAULJOIN = s.HAULJOIN
 JOIN GAP_TAXONOMY.TAXONOMIC_CLASSIFICATION t
 ON t.SPECIES_CODE = s.SPECIES_CODE
 WHERE s.SPECIES_CODE IN (21200, 21201, 21202, 21204, 21210, 21220, 21230, 21232, 21238, 21238, 21240, 24001)
-AND t.SURVEY_SPECIES = 1;"))
-  write.csv(x = specimen_gap_all, file = "data/specimen_gap_all.csv")
+AND t.ACTIVE = 1;"))
+  
+ write.csv(x = specimen_gap_all, file = "data/specimen_gap_all.csv")
   
   specimen_gap_all <- read.csv("data/specimen_gap_all.csv")
 }
@@ -462,7 +461,7 @@ p17 <- ggplot2::ggplot() +
 str00 <- "example variable"
 str0 <- paste0(str00, ": Note run Source gives all new plots. Just leave them and overwrite them continuously, unless I want to save a version for something. notes about figure and process: Hatch date was calculated using capture date and slow growth rate see file GrenadierLarv_xy_time_stepDEC24MMP_Nedv3Calc_date_hatchESTIMATE.xml. At hatch day larva is one day old. Also explained in .pos file compilation drftB_depth_1993_07_08_09_6hr_data_slow_fast.xml. Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run) for depth 375 m see code drftB_375m_1993_0429_6hr.pos, 34035. Next step 1) ground truth the GMT date to a real date. It is in output to file Gren_larv_ROMS_summary_speed.doc as the hatch and  capture dates.  Also, 2) why the output file  compare_roms_outputs_dat.csv is still outputting 1993 only (2007 is missing). 
                Note that and that file Gren_larv_ROMS_summary_speed.doc is summarized as roms_dat_lines from roms_dat. So roms_dat has the math At each data point, and roms_dat_lines has the summary statistics by year and depth (maybe one more thing). One issue I've found is that in 2007 I get a date discrepancy (by a day) instead of # Hatch date February 28 (GMT =  39138) (expected input), the output file shows February 27 th  (file Gren_larv_ROMS_summary_speed.doc). Oddly  the 1993 data output look correct.FIX: it is likely b/c of the math. Note Subtraction of GMT values + 1 = number of days particle drift. This returns correct hatch date. Table output file name Gren_larv_ROMS_summary_speed is this specifying data are not radians calculated? If not then how to specify so know which method used? 
-               Issue w/ in the file Gren_larv_ROMS_summary_speed that this data row drftB_100m_2008_0224_6hr.pos listed out of order by depth.Note that these output data have updated current speed mean, low and high values for each depth. One thing that Wei and Ned will probably notice is that there was a jump in some high values reported.These simulations are done using archived weekly averaged velocity fields with 6-hour time steps for the particle trajectories.Note run Source gives all new plots. Just leave them and overwrite them continuously, unless I want to save a version for something. notes about figure and process: Hatch date was calculated using capture date and slow growth rate see file GrenadierLarv_xy_time_stepDEC24MMP_Nedv3Calc_date_hatchESTIMATE.xml. At hatch day larva is one day old. Also explained in .pos file compilation drftB_depth_1993_07_08_09_6hr_data_slow_fast.xml. 
+               Issue w/ in the file Gren_larv_ROMS_summary_speed that this data row drftB_100m_2008_0224_6hr.pos listed out of order by depth. Note that these output data have updated current speed mean, low and high values for each depth. One thing that Wei and Ned will probably notice is that there was a jump in some high values reported.These simulations are done using archived weekly averaged velocity fields with 6-hour time steps for the particle trajectories.Note run Source gives all new plots. Just leave them and overwrite them continuously, unless I want to save a version for something. notes about figure and process: Hatch date was calculated using capture date and slow growth rate see file GrenadierLarv_xy_time_stepDEC24MMP_Nedv3Calc_date_hatchESTIMATE.xml. At hatch day larva is one day old. Also explained in .pos file compilation drftB_depth_1993_07_08_09_6hr_data_slow_fast.xml. 
                Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run) for depth 375 m see code drftB_375m_1993_0429_6hr.pos, 34035. Next step 1) ground truth the GMT date to a real date. It is in output to file Gren_larv_ROMS_summary_speed.doc as the hatch and  capture dates.  Also, 2) why the output file  compare_roms_outputs_dat.csv is still outputting 1993 only (2007 is missing). Note that and that file Gren_larv_ROMS_summary_speed.doc is summarized as roms_dat_lines from roms_dat. So roms_dat has the math At each data point, and roms_dat_lines has the summary statistics by year and depth (maybe one more thing). One issue I've found is that in 2007 I get a date discrepancy (by a day) instead of # Hatch date February 28 (GMT =  39138) (expected input), the output file shows February 27 th  (file Gren_larv_ROMS_summary_speed.doc). 
                Oddly  the 1993 data output look correct.FIX: it is likely b/c of the math. Note Subtraction of GMT values + 1 = number of days particle drift. This returns correct hatch date. Table output file name Gren_larv_ROMS_summary_speed is this specifying data are not radians calculated? If not then how to specify so know which method used? Issue w/ in the file Gren_larv_ROMS_summary_speed that this data row drftB_100m_2008_0224_6hr.pos listed out of order by depth.Note that these output data have updated current speed mean, low and high values for each depth. One thing that Wei and Ned will probably notice is that there was a jump in some high values reported.These simulations are done using archived weekly averaged velocity fields with 6-hour time steps for the particle trajectories.Specimen data may include special projects requests but not guaranteed. 
                Want AKfin length data. Length in 'LENGTH_MM' field in sizecomp_gap.csv is extrapolated based on count. File catch_gap.csv has weight but can only use if there is one. Otherwise it is a weight/count. code 2 = female")
