@@ -40,7 +40,7 @@ for (i in 1:length(a)) {
     # add date details for data plotting
     dplyr::arrange(gmt) |>
     dplyr::mutate(
-      date0 = as.Date(gmt, origin = "1900-01-01 00:00"), 
+      date0 = as.Date(gmt, origin = "1900-01-01 00:00"), #midnight in the year 1900 Jan 1.
       time = 24*(gmt%%1), 
       year = format(date0, format = "%Y"))
   
@@ -85,13 +85,13 @@ for (i in 1:length(a)) {
     
     # # 2007
     # "drftB_100m_2007_0510_6hr.pos", 39197 # 14 days for example
-    "drftB_100m_2007_0510_6hr.pos", 39197, # Hatch date April 27 (GMT =  39196) - last day of roms run is the capture date May 10 (GMT = 39210) 
+    "drftB_100m_2007_0510_6hr.pos", 39197, # Hatch date April 27 (GMT =  39197) - last day of roms run is the capture date May 10 (GMT = 39210) 
     "drftB_200m_2007_0510_6hr.pos", 39197, 
     "drftB_300m_2007_0510_6hr.pos", 39197,
-    "drftB_100m_2007_0515_6hr.pos", 39139, # Hatch date February 28 (GMT =  39138) - last day of roms run is the capture date May 15 (GMT = 39215) 
+    "drftB_100m_2007_0515_6hr.pos", 39139, # Hatch date February 28 (GMT =  39139) - last day of roms run is the capture date May 15 (GMT = 39215) 
     "drftB_200m_2007_0515_6hr.pos", 39139,
     "drftB_300m_2007_0515_6hr.pos", 39139, 
-    "drftB_100m_2007_0517_6hr.pos", 39205, # Hatch date May 5 (GMT =  39204) - last day of roms run is the capture date May 17 (GMT = 39217) 
+    "drftB_100m_2007_0517_6hr.pos", 39205, # Hatch date May 5 (GMT =  39205) - last day of roms run is the capture date May 17 (GMT = 39217) 
     "drftB_200m_2007_0517_6hr.pos", 39205, 
     "drftB_300m_2007_0517_6hr.pos", 39205,    
     "drftB_400m_2007_0517_6hr.pos", 39205,
@@ -108,7 +108,7 @@ for (i in 1:length(a)) {
     "drftB_100m_1993_0429_6hr.pos", 34016, #  Hatch date Feb 18 (GMT =  34016) - last day of roms run is the capture date April 29 (GMT = 34086) 
     "drftB_200m_1993_0429_6hr.pos", 34016, 
     "drftB_300m_1993_0429_6hr.pos", 34016, 
-    "drftB_375m_1993_0429_6hr.pos", 34016  #  Not skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
+    "drftB_375m_1993_0429_6hr.pos", 34016  #  Skipping zeroes March 9 (GMT =  34035) - April 29 (GMT = 34086; last day of roms run). This must get used for the larval drift tracks not the calculation of current speed???
     
   ), ncol = 2, byrow = TRUE)) |> 
     dplyr::rename(file = X1, gmt = X2) |> 
