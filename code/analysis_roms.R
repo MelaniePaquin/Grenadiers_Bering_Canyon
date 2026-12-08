@@ -1,6 +1,8 @@
 
 # Load packages and set plotting features --------------------------------------
 source("./code/functions.R")
+# METHOD DECISION: 
+dist_km_method <- "proj" # options: "rad" or "proj"
 
 # Load and calculate distances from ROMS outputs -------------------------------
 
@@ -190,12 +192,27 @@ for (i in 1:length(a)) {
 
 ## Calculate distances and current speed ---------------------------------------
 
+# roms_dat <- roms_dat |> 
+#   dplyr::ungroup() |>
+#   dplyr::arrange(depth_m)  |> 
+#   dplyr::mutate(
+#     year = factor(year, ordered = TRUE), 
+#     depth_m = factor(depth_m, ordered = TRUE), 
+#     dist_km = ifelse(dist_km_method  == "proj", dist_km_proj, dist_km_rad), # DECISION POINT 
+#     dist_nmi = ifelse(dist_km_method  == "proj", dist_nmi_proj, dist_nmi_rad), # DECISION POINT 
+#     velocity_kmhr = dist_km/6, # distance (km) over time (6 hours)
+#     currentspeed_cms = (dist_km*100000)/(60*60*6) # distance (cm) over time (in seconds, 6 hours between)
+#   )
+# 
+
 roms_dat <- roms_dat |> 
   dplyr::ungroup() |>
   dplyr::arrange(depth_m)  |> 
   dplyr::mutate(
     year = factor(year, ordered = TRUE), 
     depth_m = factor(depth_m, ordered = TRUE), 
+    # dist_km = ifelse(dist_km_method  == "proj", dist_km_proj, dist_km_rad), # DECISION POINT
+    # dist_nmi =  ifelse(dist_km_method  == "proj", dist_nmi_proj, dist_nmi_rad), # DECISION POINT
     # dist_km = dist_km_rad, # DECISION POINT - using radians
     # dist_nmi = dist_nmi_rad, # DECISION POINT #1: Use method RADIANS/METHOD 2
     dist_km = dist_km_proj, # DECISION POINT - using projected
@@ -203,7 +220,7 @@ roms_dat <- roms_dat |>
     velocity_kmhr = dist_km/6, # distance (km) over time (6 hours)
     currentspeed_cms = (dist_km*100000)/(60*60*6) # distance (cm) over time (in seconds, 6 hours between)
   )
-
+  
 # Create lines from points and travel summaries --------------------------------
 
 ### Calculation of average speed. Therefore SD method preferred.
@@ -229,9 +246,7 @@ roms_dat_lines <- roms_dat |>
     date = factor(x = date, levels = date, labels = date, ordered = TRUE),
     # year = factor(x = year, levels = year, labels = year, ordered = TRUE),
     # total distance divided by total time - em thinks is less precise  
-    currentspeed_cms_mean_bytotaldisttime = (dist_km_sum*100000)/(24*(obs/4)*60*60), # METHOD 2
-    currentspeed_cms_mean = currentspeed_cms_mean_byobs) # DECISION POINT #2: Use OBS mean and SD/METHOD 1 
-
+    currentspeed_cms_mean_bytotaldisttime = (dist_km_sum*100000)/(24*(obs/4)*60*60)) # METHOD 2
 
 # Plots ------------------------------------------------------------------------
 
@@ -291,7 +306,9 @@ p21 <- ggplot2::ggplot() +
   ggplot2::scale_color_viridis_d(name = "Depth (m)", option = "D", begin = .2, end = .8) + 
   ggplot2::ggtitle(label = "Larval Grenadier Modeled ROMS Dispersal", 
                    subtitle = "At different depths, years, and environmental conditions") + 
-  ggplot2::scale_shape_discrete(name = "Event", 
+  ggplot2::scale_shape_manual(name = "Event", 
+                              values = c(16, 0), 
+                              # aesthetics = aes(linesize = 2), 
                                 na.value = NA,
                                 na.translate = FALSE) +
   
@@ -324,6 +341,14 @@ p21 <- ggplot2::ggplot() +
 #### no facet, plot everything together ----------------------------------------
 
 p21 # everything altogether
+
+# change file names by year
+ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_alldata.png"),
+       plot=pp21, 
+       width=6, height=6)
+ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_alldata.tiff"),
+       plot=pp21,
+       width=6, height=6)
 
 #### facet by date -------------------------------------------------------------
 pp <- p21 + ggplot2::facet_wrap(~factor(date), 
@@ -358,7 +383,7 @@ ggsave(filename = paste0("./output/Gren_larv_ROMS_plot21_facetyear.tiff"),
 t21 <- roms_dat_lines |> 
   dplyr::mutate(depth_m = as.numeric(paste0(depth_m))) |>
   sf::st_drop_geometry() |> 
-  dplyr::select(-year, -currentspeed_cms_mean) |> # -obs,  , -currentspeed_cms_mean_bytotaldisttime, -currentspeed_cms_mean_by_averagecms) |> 
+  dplyr::select(-year, -currentspeed_cms_mean) |> # -obs,  , -currentspeed_cms_mean_method_bytotaldisttime, -currentspeed_cms_mean_method_by_averagecms) |> 
   flextable::flextable()  |> 
   flextable::set_header_labels(
     date = "Date range",
